@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>特码盲区互补助手 · 与工具2零重叠</title>
-<meta name="app-version" content="v2026.12.01-layout2">
+<meta name="app-version" content="v2026.12.01-layout3">
 <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
-<link rel="manifest" href="./manifest.webmanifest?v=2026.12.01-layout2">
+<link rel="manifest" href="./manifest.webmanifest?v=2026.12.01-layout3">
 <style>
 :root{
   --ink:#0f172a;
@@ -194,6 +194,12 @@ h2::before{content:"";width:4px;height:16px;border-radius:99px;background:var(--
 .temp-tag.warm{background:#fef2f2;color:#dc2626}
 .temp-tag.normal{background:#eef2ff;color:#4f46e5}
 .temp-tag.cool{background:#f1f5f9;color:#64748b}
+.thermo-track{
+  width:100%;height:9px;border-radius:99px;background:#e7ebf2;overflow:hidden;
+}
+.thermo-fill{
+  height:100%;border-radius:99px;transition:width .35s ease;
+}
 .sync-stamp{font-family:Consolas,monospace;color:var(--ink-soft);font-weight:700}
 
 /* 3. 下期智能主推卡片 */
@@ -1296,7 +1302,7 @@ const COMPRESSED_DATA = [
 const STORAGE_KEY = 'mark6_tool2_heat_v2';
 const LEGACY_KEY = 'lucky_draws_minimal_v1';
 const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
-const APP_BUILD = '2026.12.01-layout2';
+const APP_BUILD = '2026.12.01-layout3';
 const WAVE_LABEL = { red: '红波', blue: '蓝波', green: '绿波' };
 const MAX_LOCK_RECORDS = 200;
 const UNION_TIER = 18;
@@ -2527,6 +2533,9 @@ function renderThermometer() {
           <span class="thermo-rate">${pct}%</span>
           <span class="temp-tag ${level.cls}">${level.text}</span>
         </span>
+      </div>
+      <div class="thermo-track" role="img" aria-label="${def.code} ${def.name} 近 ${rows.length} 期命中 ${hits} 期，占比 ${pct}%">
+        <div class="thermo-fill" style="width:${pct}%;background:${def.color}"></div>
       </div>
     </div>`;
   }).join('');
@@ -3814,6 +3823,6 @@ window.noteSync = {
 
 init();
 </script>
-<script type="module" src="./src/note-sync.js?v=2026.12.01-layout2"></script>
+<script type="module" src="./src/note-sync.js?v=2026.12.01-layout3"></script>
 </body>
 </html>

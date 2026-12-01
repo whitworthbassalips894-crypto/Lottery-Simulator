@@ -98,6 +98,7 @@ ok(/理论/.test(text('recent30Baseline')) && /区间/.test(text('recent30Baseli
 
 // —— 三策略温度计：近200期 + 区间条 ——
 ok(d.querySelectorAll('#thermometerList .thermo-row').length === 3 && /偏热|正常|偏冷/.test(text('thermometerList')), '三策略温度计给出偏热/正常/偏冷');
+ok([...d.querySelectorAll('#thermometerList .thermo-fill')].length === 3 && [...d.querySelectorAll('#thermometerList .thermo-fill')].every(f => /^\d+(\.\d+)?%$/.test(f.style.width)), '每行都有按命中率填充的温度计色条');
 ok(/30 期/.test(text('thermoRangeTag')) && /随机基线/.test(d.querySelector('#thermoTip')?.dataset.tip || ''), '温度计的长说明已收进问号提示且随样本变化');
 
 // —— 修复缓存按钮（原来 SW 文案提到但页面没有）——
