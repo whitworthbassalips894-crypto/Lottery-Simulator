@@ -66,6 +66,7 @@ ok(!!el('mainPickSection') && el('mainPickSection').dataset.module === 'main-pic
 const heroText = text('heroMeta');
 ok(/覆盖/.test(heroText) && /命中率/.test(heroText), '首屏显示覆盖码数与理论命中率');
 ok(/每期/.test(text('costLine')) && /返奖率/.test(text('costLine')) && /97\.96%/.test(text('costLine')), '主推下方显示每期成本与返奖率');
+ok(!d.querySelector('.cost-line .cl-note') && /命中率就是覆盖率/.test(d.querySelector('.cost-line .q-tip')?.dataset.tip || ''), '成本行长说明已收进问号提示');
 ok(/预计开奖|后开奖|已过/.test(text('heroCountdown')) || /开奖/.test(text('heroCountdown')), '首屏有开奖时间提示');
 
 // —— 粘贴整段开奖文本：期号/日期不能被当成开奖号 ——
@@ -86,12 +87,18 @@ w.showBallProblems([]);
 ok(el('ballProblems').hidden, '修正后可清除错误提示');
 el('closeDataModal').click();
 
+// —— 热度分布：与参考工具同款文案（偏热/偏温/正常/偏冷 + 统计口径）——
+ok(/≥5次 偏热/.test(text('heatHighlights')) && /0次 偏冷/.test(text('heatHighlights')), '热度高亮行徽标按参考文案');
+ok(/偏温/.test(text('heatLegend')) && /偏冷/.test(text('heatLegend')), '热度图例按参考文案（偏温/偏冷）');
+ok(!d.querySelector('.hc-wave'), '号码格不再塞波色字');
+ok(!el('heatBaselineNote').hidden && /统计口径/.test(text('heatBaselineNote')), '热度模块给出统计口径说明');
+
 // —— 近30期摘要：带理论命中率与置信区间，避免小样本误读 ——
 ok(/理论/.test(text('recent30Baseline')) && /区间/.test(text('recent30Baseline')), '近30期摘要给出理论命中率与 95% 区间');
 
 // —— 三策略温度计：近200期 + 区间条 ——
 ok(d.querySelectorAll('#thermometerList .thermo-row').length === 3 && /偏热|正常|偏冷/.test(text('thermometerList')), '三策略温度计给出偏热/正常/偏冷');
-ok(/30 期/.test(text('thermoRangeTag')) && /随机基线/.test(text('thermoBaseline')), '温度计基线文案随样本变化');
+ok(/30 期/.test(text('thermoRangeTag')) && /随机基线/.test(d.querySelector('#thermoTip')?.dataset.tip || ''), '温度计的长说明已收进问号提示且随样本变化');
 
 // —— 修复缓存按钮（原来 SW 文案提到但页面没有）——
 ok(!!el('repairCacheBtn'), '页面上有「修复缓存」按钮');
