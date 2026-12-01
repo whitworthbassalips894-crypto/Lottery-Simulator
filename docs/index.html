@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>特码盲区互补助手 · 与工具2零重叠</title>
-<meta name="app-version" content="v2026.12.01-layout1">
+<meta name="app-version" content="v2026.12.01-layout2">
 <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
-<link rel="manifest" href="./manifest.webmanifest?v=2026.12.01-layout1">
+<link rel="manifest" href="./manifest.webmanifest?v=2026.12.01-layout2">
 <style>
 :root{
   --ink:#0f172a;
@@ -106,7 +106,6 @@ h2::before{content:"";width:4px;height:16px;border-radius:99px;background:var(--
 .ball.lg{width:38px;height:38px;font-size:15px}
 .ball.xl{width:42px;height:42px;font-size:16.5px}
 .ball.hit-ring{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--hot)}
-.ball.cool-dim{opacity:.45}
 
 .head-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}
 .wave-legend-inline{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -196,11 +195,6 @@ h2::before{content:"";width:4px;height:16px;border-radius:99px;background:var(--
 .temp-tag.normal{background:#eef2ff;color:#4f46e5}
 .temp-tag.cool{background:#f1f5f9;color:#64748b}
 .sync-stamp{font-family:Consolas,monospace;color:var(--ink-soft);font-weight:700}
-.thermo-baseline{
-  margin-top:10px;padding:7px 10px;border-radius:8px;
-  background:#f8fafc;border:1px dashed var(--line-strong);
-  font-size:11.5px;color:var(--muted);line-height:1.6;
-}
 
 /* 3. 下期智能主推卡片 */
 /* 与参考工具同位置的两行说明：近 30 期命中率（含随机基线与 95% 正常区间）+ 当前连错/近 20 期 */
@@ -213,6 +207,35 @@ h2::before{content:"";width:4px;height:16px;border-radius:99px;background:var(--
 .compose-line b{color:var(--ink-soft);font-family:Consolas,"PingFang SC",monospace}
 .linklike{background:none;border:none;padding:0;margin-left:2px;color:var(--brand);font:inherit;font-weight:700;cursor:pointer;border-bottom:1px dashed currentColor}
 .linklike:hover{color:var(--brand-hover)}
+/* 问号提示：页面上的小注释统一收进这里，hover / 聚焦 / 触屏点按才显示 */
+.q-tip{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  width:16px;height:16px;border-radius:50%;border:1px solid var(--line-strong);
+  background:#fff;color:var(--muted);font-size:10px;font-weight:800;line-height:1;
+  cursor:help;vertical-align:2px;margin-left:6px;padding:0;flex-shrink:0;
+  transition:color .15s,border-color .15s;
+}
+.q-tip:hover,.q-tip:focus-visible,.q-tip.open{border-color:var(--brand);color:var(--brand);outline:none}
+.q-tip::after{
+  content:attr(data-tip);
+  position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) translateY(3px);
+  width:max-content;max-width:270px;white-space:normal;text-align:left;
+  background:#0f172a;color:#f1f5f9;font-size:11.5px;font-weight:500;line-height:1.65;
+  padding:8px 11px;border-radius:9px;box-shadow:0 8px 22px rgba(15,23,42,.28);
+  opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:70;
+}
+.q-tip::before{
+  content:"";position:absolute;left:50%;bottom:calc(100% + 3px);transform:translateX(-50%);
+  border:5px solid transparent;border-top-color:#0f172a;border-bottom:0;
+  opacity:0;transition:opacity .15s;z-index:70;
+}
+.q-tip:hover::after,.q-tip:focus-visible::after,.q-tip.open::after,
+.q-tip:hover::before,.q-tip:focus-visible::before,.q-tip.open::before{opacity:1;transform:translateX(-50%) translateY(0)}
+.q-tip:hover::before,.q-tip:focus-visible::before,.q-tip.open::before{transform:translateX(-50%)}
+@media (max-width:640px){
+  .q-tip::after{left:auto;right:-6px;transform:none;max-width:230px}
+  .q-tip::before{left:auto;right:7px;transform:none}
+}
 
 .tier-bar{
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
@@ -249,15 +272,9 @@ h2::before{content:"";width:4px;height:16px;border-radius:99px;background:var(--
   padding:9px 5px 7px;text-align:center;
 }
 .pick-chip.is-dual{border-color:#fbbf24;background:#fffdf5}
-.pick-tag{
-  font-size:11px;font-weight:700;color:var(--ink-soft);
-  background:#f1f5f9;border-radius:5px;padding:2px 6px;line-height:1.2;
-  max-width:100%;white-space:nowrap;
-}
-.pick-chip.is-dual .pick-tag{background:#fef3c7;color:#b45309}
-.pick-chip.is-hot .pick-tag{background:#fef2f2;color:#b91c1c}
-.pick-chip.is-cold .pick-tag{background:#eff6ff;color:#1d4ed8}
-.pick-chip.is-cycle .pick-tag{background:#ecfdf5;color:#047857}
+/* 号码下方的推荐来源：小字、灰、细字重，不抢号码 */
+.pick-sources{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;max-width:100%}
+.pick-source{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.05em;line-height:1.35;white-space:nowrap}
 
 .copy-preview{
   margin-top:12px;padding:8px 11px;border-radius:8px;
@@ -609,7 +626,6 @@ details[open]>.wide-summary .arrow{transform:rotate(180deg)}
   .strategy-copy{padding:5px 8px}
   .pick-chip{padding:7px 2px 6px}
   .pick-chip .ball.lg{width:33px;height:33px;font-size:13.5px}
-  .pick-tag{font-size:10px;padding:1px 4px}
   .hero-actions{grid-template-columns:1fr;gap:8px}
   .hero-actions .btn{width:100%;min-height:46px}
   .heat{gap:4px}
@@ -641,7 +657,6 @@ details[open]>.wide-summary .arrow{transform:rotate(180deg)}
 .cost-line .cl-row{display:flex;flex-wrap:wrap;gap:4px 14px}
 .cost-line .cl-chip{font-weight:700;color:var(--ink-soft)}
 .cost-line .cl-warn{color:#b45309;font-weight:700}
-.cost-line .cl-note{display:block;margin-top:5px;padding-top:6px;border-top:1px dashed var(--line-strong);font-size:12px}
 .fin-summary{margin:0;border:1px solid #dfe0fe;background:#fafaff;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.8;color:var(--ink-soft)}
 .fin-summary b{font-family:Consolas,monospace}
 /* strategy groups (local script renders into dl.strategy-groups) */
@@ -709,12 +724,11 @@ details[open]>.wide-summary .arrow{transform:rotate(180deg)}
   <section class="card" id="thermometerSection" data-module="thermometer">
     <div class="card-head">
       <div class="card-title-wrap">
-        <h2>近 30 期策略温度计</h2>
+        <h2>近 30 期策略温度计<button type="button" class="q-tip" id="thermoTip" data-tip="读取中…" aria-label="怎么看这张温度计">?</button></h2>
         <span class="pill subtle" id="thermoRangeTag">最近 30 期 · 不影响算法</span>
       </div>
     </div>
     <div class="thermo-list" id="thermometerList"></div>
-    <div class="thermo-baseline" id="thermoBaseline"></div>
   </section>
 
   <!-- 模块 3：下期智能主推卡片 -->
@@ -781,7 +795,7 @@ details[open]>.wide-summary .arrow{transform:rotate(180deg)}
         <span class="left">
           <b>三策略号码</b>
           <span class="pill brand" id="strategyPeriod"></span>
-          <span class="sub-hint" id="strategySummaryHint">#1 7码 · #2 7码 · #3 7码；各自独立评分，多组可重复选中</span>
+          <span class="sub-hint" id="strategySummaryHint">#1 7码 · #2 7码 · #3 7码</span>
         </span>
         <span class="arrow">⌄</span>
       </summary>
@@ -812,7 +826,7 @@ details[open]>.wide-summary .arrow{transform:rotate(180deg)}
 
     <div id="heatHighlights" class="heat-highlights"></div>
     <div id="heatLegend" class="heat-legend"></div>
-    <div id="heatBaselineNote" class="heat-baseline-note" hidden></div>
+    <div id="heatBaselineNote" class="heat-baseline-note"></div>
     <div id="heatmap" class="heat"></div>
   </section>
 
@@ -1282,7 +1296,7 @@ const COMPRESSED_DATA = [
 const STORAGE_KEY = 'mark6_tool2_heat_v2';
 const LEGACY_KEY = 'lucky_draws_minimal_v1';
 const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
-const APP_BUILD = '2026.12.01-layout1';
+const APP_BUILD = '2026.12.01-layout2';
 const WAVE_LABEL = { red: '红波', blue: '蓝波', green: '绿波' };
 const MAX_LOCK_RECORDS = 200;
 const UNION_TIER = 18;
@@ -2237,9 +2251,9 @@ function heatHotThreshold(scope) { return scope === 'special' ? 5 : 18; }
 
 /* ==================== 各模块渲染 ==================== */
 const STRATEGY_DEFS = [
-  { group: 'hot', hitKey: 'hitHot', code: '#1', name: '传导', color: '#e54b4b', fullName: '正码传导' },
-  { group: 'cold', hitKey: 'hitCold', code: '#2', name: '蓄力', color: '#3b82f6', fullName: '中段蓄力' },
-  { group: 'cycle', hitKey: 'hitCycle', code: '#3', name: '肖热', color: '#10a878', fullName: '肖热透支' }
+  { group: 'hot', hitKey: 'hitHot', code: '#1', name: '传导', tag: '正码联动', color: '#e54b4b', fullName: '正码传导' },
+  { group: 'cold', hitKey: 'hitCold', code: '#2', name: '蓄力', tag: '遗漏蓄力', color: '#3b82f6', fullName: '中段蓄力' },
+  { group: 'cycle', hitKey: 'hitCycle', code: '#3', name: '肖热', tag: '生肖浅冷', color: '#10a878', fullName: '肖热透支' }
 ];
 const RECENT_HIT_WINDOW = 30;
 /* 温度计与参考工具同口径：只看最近 30 期，不影响算法 */
@@ -2357,7 +2371,7 @@ function renderPicks() {
     <div class="pick-grid">${picks.map(n => pickChipHtml(n, currentPlanData.groups)).join('')}</div>`;
   if (preview) {
     preview.innerHTML = `
-      <span>复制内容（期号 + 码数 + 号码，方便粘贴后核对）</span>
+      <span>复制内容（期号 + 码数 + 号码）</span>
       <code>${escapeHtml(copyText)}</code>`;
     preview.hidden = false;
   }
@@ -2384,10 +2398,8 @@ function renderCostLine(picks, plan) {
       <span class="cl-chip">理论命中率 <b>${(p * 100).toFixed(1)}%</b></span>
       <span class="cl-chip">按 10 元/码：每期 <b>${cost}</b> 元</span>
       <span class="cl-chip">命中一注返 <b>${payout}</b> 元（${odds} 倍）</span>
-      <span class="cl-warn">返奖率 ${(odds / 49 * 100).toFixed(2)}%，每期期望 <b>${ev.toFixed(2)}</b> 元</span>
-    </div>
-    <span class="cl-note">命中率就是覆盖率：49 个号等概率，选 K 个号 = 命中概率 K/49，历史走势改变不了这个比例。
-    期望值按固定 ${odds} 倍赔率计算；实际赔率低于 ${breakEvenOdds} 倍时，长期跑必亏。只是娱乐请按可承受金额下注。</span>`;
+      <span class="cl-warn">返奖率 ${(odds / 49 * 100).toFixed(2)}%，每期期望 <b>${ev.toFixed(2)}</b> 元<button type="button" class="q-tip" data-tip="${escapeHtml(`命中率就是覆盖率：49 个号等概率，选 K 个号 = 命中概率 K/49，历史走势改变不了这个比例。期望值按固定 ${odds} 倍赔率计算；实际赔率低于 ${breakEvenOdds} 倍时，长期跑必亏。只是娱乐请按可承受金额下注。`)}" aria-label="怎么算的">?</button></span>
+    </div>`;
 }
 
 /** 首个「主推」区域的概览行：数据新鲜度提醒 + 本期成本 + 理论命中率 */
@@ -2485,10 +2497,10 @@ function losingStreak(tier) {
 function renderThermometer() {
   const rows = recentPlanRows(THERMO_WINDOW);
   const host = document.getElementById('thermometerList');
-  const baseline = document.getElementById('thermoBaseline');
+  const tip = document.getElementById('thermoTip');
   if (!rows.length) {
     host.innerHTML = '<div class="empty">数据不足，暂无统计</div>';
-    if (baseline) baseline.textContent = '';
+    if (tip) tip.setAttribute('data-tip', '数据不足，暂无统计。');
     return;
   }
   document.getElementById('thermoRangeTag').textContent =
@@ -2509,7 +2521,7 @@ function renderThermometer() {
       : hits <= coldAt ? { cls: 'cool', text: '偏冷' } : { cls: 'normal', text: '正常' };
     return `<div class="thermo-row">
       <div class="thermo-top">
-        <span class="thermo-name"><span style="color:${def.color}">●</span>${def.code} ${def.name}<span class="thermo-desc">· ${def.fullName} 7 码</span></span>
+        <span class="thermo-name"><span style="color:${def.color}">●</span>${def.code} ${def.name}<span class="thermo-desc">· ${def.tag}</span></span>
         <span class="thermo-stats">
           <span class="thermo-count">${hits}/${rows.length} 期</span>
           <span class="thermo-rate">${pct}%</span>
@@ -2519,15 +2531,15 @@ function renderThermometer() {
     </div>`;
   }).join('');
 
-  if (baseline) {
+  if (tip) {
     const picks = currentPlanData ? picksOfRow(currentPlanData, activeTier) : [];
     const cover = picks.length || activeTier;
     const bp = cover / 49;
     const s = Math.sqrt(rows.length * bp * (1 - bp));
     const loN = Math.max(0, Math.ceil(rows.length * bp - 1.96 * s));
     const hiN = Math.min(rows.length, Math.floor(rows.length * bp + 1.96 * s));
-    baseline.innerHTML = `本表三组各 7 码：单组随机基线 14.3%（${rows.length} 期期望约 ${mean.toFixed(1)} 次，≥ ${hotAt.toFixed(1)} 次标为「偏热」、≤ ${coldAt.toFixed(1)} 次标为「偏冷」）。` +
-      `当前主推档位「${escapeHtml(tierLabel(activeTier, picks.length))}」覆盖 ${cover}/49（基线 ${(bp * 100).toFixed(1)}%），${rows.length} 期落在 <b>${loN}~${hiN} 期</b> 都算正常波动；短期高低多为随机起伏，暂不足以判断优劣。`;
+    tip.setAttribute('data-tip',
+      `本表三组各 7 码：单组随机基线 14.3%（${rows.length} 期期望约 ${mean.toFixed(1)} 次，≥ ${hotAt.toFixed(1)} 次标为「偏热」、≤ ${coldAt.toFixed(1)} 次标为「偏冷」）。当前主推档位「${tierLabel(activeTier, picks.length)}」覆盖 ${cover}/49（基线 ${(bp * 100).toFixed(1)}%），${rows.length} 期落在 ${loN}~${hiN} 期都算正常波动；短期高低多为随机起伏，暂不足以判断优劣。`);
   }
 }
 
@@ -2582,7 +2594,7 @@ function renderComposition(picks) {
     (groups.hot.includes(n) ? 1 : 0) + (groups.cold.includes(n) ? 1 : 0) + (groups.cycle.includes(n) ? 1 : 0) >= 2).length;
   const mode = activeTier === UNION_TIER
     ? '并集全取 = 三组去重后的全部号码，码数随当期浮动'
-    : '按三策略综合分排序截取：入选某组计 20 分，再按组内原分排名加 7~1 分（并列同奖，多组累加）';
+    : '按三策略综合分排序截取';
   host.innerHTML = `本档构成：<b>#1 正码传导 ${a}</b> · <b>#2 中段蓄力 ${b}</b> · <b>#3 肖热透支 ${c}</b>，其中 <b>${multi}</b> 个号码被两组以上选中（${mode}）<button type="button" class="linklike" id="composeGlossaryBtn">这些词什么意思？</button>`;
   document.getElementById('composeGlossaryBtn').addEventListener('click', openGlossaryModal);
 }
@@ -2727,20 +2739,26 @@ function renderHeatSection(usable) {
 
   document.getElementById('heatHighlights').innerHTML = `
     <div class="hh-line">
-      <span class="hh-badge hot">🔥 高频热号（≥${hotThreshold}次）</span>
+      <span class="hh-badge hot">🔥 ≥${hotThreshold}次 偏热</span>
       ${hotList.length ? hotList.map(x => `${ballHtml(x.n, 'sm')}<b>${x.f}次</b>`).join(' ') : '<span class="dc-note">本期无高频号</span>'}
     </div>
     <div class="hh-line">
-      <span class="hh-badge cold">❄️ 冷号（0次）</span>
-      ${coldList.length ? coldList.map(n => ballHtml(n, 'sm cool-dim')).join(' ') : '<span class="dc-note">无 0 次号码</span>'}
+      <span class="hh-badge cold">❄️ 0次 偏冷</span>
+      ${coldList.length ? coldList.map(n => `${ballHtml(n, 'sm')}<b>0次</b>`).join(' ') : '<span class="dc-note">无 0 次号码</span>'}
     </div>`;
 
   const chips = heatScope === 'special'
-    ? [['#fecdd3', '≥5次 热'], ['#fef3c7', '3-4次'], ['#f8fafc', '1-2次'], ['#dbeafe', '0次 冷']]
-    : [['#fecdd3', '≥18次 热'], ['#fef3c7', '14-17次'], ['#f8fafc', '其他'], ['#dbeafe', '0次 冷']];
+    ? [['#fecdd3', '≥5次 偏热'], ['#fef3c7', '3-4次 偏温'], ['#f8fafc', '1-2次 正常'], ['#dbeafe', '0次 偏冷']]
+    : [['#fecdd3', '≥18次 偏热'], ['#fef3c7', '14-17次 偏温'], ['#f8fafc', '1-13次 正常'], ['#dbeafe', '0次 偏冷']];
   document.getElementById('heatLegend').innerHTML = `
     <div class="legend-items">${chips.map(([c, t]) => `<span class="lg-chip"><span class="lg-dot" style="background:${c}"></span>${t}</span>`).join('')}</div>
     ${waveLegendHtml()}`;
+  const note = document.getElementById('heatBaselineNote');
+  if (note) {
+    note.innerHTML = heatScope === 'special'
+      ? `统计口径：近 100 期特码共 <b>100</b> 次抽取，每个号码期望 <b>2.0</b> 次（±1.4）。阈值按基线±1σ（偏温）与±2σ（偏热/偏冷）划分；纯随机下同样会标记出几个「偏热/偏冷」，属正常波动，不代表下期更可能开出。`
+      : `统计口径：近 100 期全奖共 <b>700</b> 次抽取，每个号码期望 <b>14.3</b> 次（±3.7）。阈值按基线±1σ（偏温）与±2σ（偏热/偏冷）划分；纯随机下同样会标记出几个「偏热/偏冷」，属正常波动，不代表下期更可能开出。`;
+  }
 
   const order = Array.from({ length: 49 }, (_, i) => i + 1);
   if (heatSort === 'freq') {
@@ -2761,7 +2779,7 @@ function renderHeatSection(usable) {
     return `<div class="heat-cell ${st.cls}" data-wave="${wave}" data-num="${n}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">
       ${flag}
       <span class="hc-number" data-wave="${wave}" style="background:${WAVE_COLOR[wave]}">${pad2(n)}</span>
-      <small style="color:${st.color}">${f}次 <em class="hc-wave">${WAVE_LABEL[wave].slice(0, 1)}</em></small>
+      <small style="color:${st.color}">${f}次</small>
     </div>`;
   }).join('');
 }
@@ -3443,11 +3461,18 @@ function init() {
     const btn = e.target.closest('button[data-copy]');
     if (btn) handleCopyButton(btn);
   });
+  // 问号提示：桌面走 hover / 键盘 focus，触屏点按切换，点别处收起
+  document.addEventListener('click', e => {
+    const tip = e.target.closest('.q-tip');
+    document.querySelectorAll('.q-tip.open').forEach(t => { if (t !== tip) t.classList.remove('open'); });
+    if (tip) { e.preventDefault(); tip.classList.toggle('open'); }
+  });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (!document.getElementById('historyModal').hidden) closeHistoryModal();
     if (!document.getElementById('dataModal').hidden) closeDataModal();
     if (!document.getElementById('glossaryModal').hidden) closeGlossaryModal();
+    document.querySelectorAll('.q-tip.open').forEach(t => t.classList.remove('open'));
   });
 
   let searchTimer = null;
@@ -3789,6 +3814,6 @@ window.noteSync = {
 
 init();
 </script>
-<script type="module" src="./src/note-sync.js?v=2026.12.01-layout1"></script>
+<script type="module" src="./src/note-sync.js?v=2026.12.01-layout2"></script>
 </body>
 </html>
