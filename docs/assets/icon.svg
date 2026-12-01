@@ -23,7 +23,7 @@
 
   <!-- Top Title Badge -->
   <rect x="96" y="54" width="320" height="56" rx="28" fill="#fdf5dd" stroke="#d4a72c" stroke-width="3" />
-  <text x="256" y="91" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="800" fill="#a97d13" text-anchor="middle">特码 · 双档精选</text>
+  <text x="256" y="91" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="800" fill="#a97d13" text-anchor="middle">特码 · 盲区互补</text>
 
   <!-- 3 Lottery Balls -->
   <circle cx="136" cy="236" r="68" fill="url(#redBall)" />

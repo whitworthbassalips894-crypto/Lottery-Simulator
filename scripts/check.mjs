@@ -62,7 +62,7 @@ ok(!d.querySelector('#deriveFold, #deriveToggle, #tool2Panels, #tool2Summary') &
 ok(same(Array.from(d.querySelectorAll('.tier-btn'), b => +b.dataset.tier), tiers), '五个评分档位');
 
 // —— 首屏决策区（本轮改版新增）——
-ok(!el('heroSection').hidden && d.querySelector('#heroSection').dataset.module === 'main-pick', '主推卡片已上移到首屏');
+ok(!!el('mainPickSection') && el('mainPickSection').dataset.module === 'main-pick', '主推卡片位于首屏');
 const heroText = text('heroMeta');
 ok(/覆盖/.test(heroText) && /命中率/.test(heroText), '首屏显示覆盖码数与理论命中率');
 ok(/每期/.test(text('costLine')) && /返奖率/.test(text('costLine')) && /97\.96%/.test(text('costLine')), '主推下方显示每期成本与返奖率');
@@ -90,8 +90,8 @@ el('closeDataModal').click();
 ok(/理论/.test(text('recent30Baseline')) && /区间/.test(text('recent30Baseline')), '近30期摘要给出理论命中率与 95% 区间');
 
 // —— 三策略温度计：近200期 + 区间条 ——
-ok(d.querySelectorAll('#thermometerList .ci-bar').length === 3 && /95% 置信区间/.test(text('thermometerList')), '三策略温度计给出 95% 置信区间');
-ok(/随机基线/.test(text('thermoBaseline')), '温度计基线文案随样本变化');
+ok(d.querySelectorAll('#thermometerList .thermo-row').length === 3 && /偏热|正常|偏冷/.test(text('thermometerList')), '三策略温度计给出偏热/正常/偏冷');
+ok(/30 期/.test(text('thermoRangeTag')) && /随机基线/.test(text('thermoBaseline')), '温度计基线文案随样本变化');
 
 // —— 修复缓存按钮（原来 SW 文案提到但页面没有）——
 ok(!!el('repairCacheBtn'), '页面上有「修复缓存」按钮');
@@ -162,7 +162,7 @@ const recent = recs.slice(-30).reverse().map((r, j) => {
   return { ...r, ranked, union };
 });
 const fold = el('strategyFold'), toggle = fold.querySelector('summary');
-ok(!fold.hidden && !fold.open && toggle.textContent.includes('三策略号码明细'), '本期三策略明细默认收起');
+ok(!fold.hidden && !fold.open && toggle.textContent.includes('三策略号码'), '本期三策略明细默认收起');
 toggle.click();
 ok(fold.open && groupDetailsMatch(current.groups, next.label), '点开显示当期三个策略各自的完整 7 码，跨组同号分别保留');
 let groupsStable = true;
@@ -193,7 +193,9 @@ ok(groupsStable, '切换五档不截取分组号码，也不收起已展开的�
 const heading = `当前并集（${current.union.length}码）`;
 ok(text('recentTierColHead') === heading && text('modalTableTierHead') === heading && text('modalYearlyTierHead') === heading + '并集去重'
   && w.tierLabel(18) === `并集全取 ${current.union.length}码`, '并集档实际码数与首页、历史、年度表头一致');
-ok(text('recentHitBadge') === `近20期三组并集中 ${recent.slice(0, 20).filter(r => r.union.includes(r.special)).length} 期`, '参考信号按近20期完整并集计算');
+ok(/近 30 期/.test(text('heroStats')) && /随机基线/.test(text('heroStats')) && /z=/.test(text('heroStats')) && /当前连错/.test(text('heroStats')), '主推卡片给出近30期命中、随机基线与 z 值');
+ok(/本档构成/.test(text('composeLine')) && /这些词什么意思？/.test(text('composeLine')), '主推卡片有本档构成说明与术语说明入口');
+ok(!el('recentStats').hidden && /命中/.test(text('recentStats')) && /最长连错/.test(text('recentStats')) && /随机基线/.test(text('recentStats')), '简表汇总行给出命中/连错/累计/基线区间');
 
 function enterDraw(nums) {
   el('openDataModal').click();
