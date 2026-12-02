@@ -1,7 +1,7 @@
 import { normalizeDrawRecord, parseDrawsInput } from './parser.js';
 import { isUsableDraw } from './audit.js';
 import { rawGithubDbUrl } from './sync.js';
-import { DEFAULT_CONFIG } from './constants.js';
+import { DEFAULT_CONFIG, APP_BUILD } from './constants.js';
 
 // Compare the seven numbers irrespective of the order of the six regular balls.
 export function planSync(local, remote) {
@@ -36,7 +36,7 @@ export function planSync(local, remote) {
   return result;
 }
 
-async function request(url, json = false, timeout = 8000) {
+async function request(url, json = false, timeout = 12000) {
   const controller = new AbortController(), timer = setTimeout(() => controller.abort(), timeout);
   try {
     const response = await fetch(url, {cache:'no-store', signal:controller.signal});
@@ -63,7 +63,7 @@ async function upstream() {
   const errors = [];
   for (const [name, source] of sources) {
     try {
-      const rows = await request(source, false, 6000);
+      const rows = await request(source, false, 10000);
       if (rows.length) return { rows, errors };
       errors.push(`${name}：解析出 0 期`);
     } catch (e) {
@@ -122,5 +122,21 @@ if (typeof document !== 'undefined') {
   document.getElementById('syncNow').addEventListener('click', syncNow);
   // 暴露给页面内联脚本做「打开/切回前台时静默检查」
   window.__noteSyncSyncNow = (opts = {}) => runSync({ silent: opts.silent !== false });
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    const hadController = !!navigator.serviceWorker.controller;
+    let swReloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      // 仅在 SW「更新激活」（而非首次安装）时自动重载一次，
+      // 让手机 / 主屏 PWA 立即吃到新外壳和最新内联底库
+      if (!hadController || swReloading) return;
+      swReloading = true;
+      location.reload();
+    });
+    // 每次页面加载都强制检查 SW 更新（updateViaCache:'none' 绕过 HTTP 对 sw.js 的缓存）
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register(`./sw.js?v=${APP_BUILD}`, { updateViaCache: 'none' })
+        .then(reg => reg.update().catch(() => {}))
+        .catch(() => {});
+    });
+  }
 }

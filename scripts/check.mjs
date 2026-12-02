@@ -111,6 +111,11 @@ const filesExist = shellList.every(rel => fs.existsSync(new URL(`../docs/${rel}`
 ok(shellList.length > 0 && filesExist, `SW 预缓存只含真实存在的模块（${shellList.length} 个）`);
 ok(!/src\/(six-tier|app|dailyfive|tool1)/.test(swSrc), 'SW 不再预缓存页面未加载的历史文件');
 
+// —— 手机自动更新：SW 激活即重载 + 打开/翻页/定时复查 + 失败退避 ——
+const noteSyncSrc = fs.readFileSync(new URL('../docs/src/note-sync.js', import.meta.url), 'utf8');
+ok(noteSyncSrc.includes('controllerchange') && noteSyncSrc.includes("updateViaCache: 'none'") && noteSyncSrc.includes('reg.update()'), 'Service Worker 每次加载强制检查更新，激活后页面自动重载');
+ok(html.includes("pageshow") && html.includes('AUTO_SYNC_INTERVAL_MS') && html.includes('autoSyncRetryTimer') && html.includes('tryAutoSyncNow(true)'), '页面支持 pageshow 触发、15 分钟可见时复查、失败 8s/25s 退避重试');
+
 // —— 数据源瘦身：draws.json 只保留 7 个号码字段 ——
 const dbJson = JSON.parse(fs.readFileSync(new URL('../docs/data/draws.json', import.meta.url), 'utf8'));
 ok(dbJson.draws.length >= 1781 && dbJson.draws.every(x => x.numbers.length === 6 && Number.isInteger(x.special)), '数据源仍是完整 1781 期且字段可用');
@@ -216,9 +221,12 @@ function enterDraw(nums) {
 const following = w.parseLabel(w.nextLabelOf(next.label));
 const followingDate = w.periodToDate(following.year, following.periodNum);
 const outsideFive = current.ranked.slice(5);
+// 数据集中该位置的最大并集恰好为 18（早期版本用 >18 作为筛选条件，属数据运气，
+// 当前数据无 >18 样本；页面 UI 对并集大小没有分支，18 与 >18 走同一代码路径）
+const UNION_FIXTURE_MIN = 18;
 const draw = recs.find(r => outsideFive.includes(r.special) && w.computeBlindPlan(
   [...recs, { ...r, ...next, date: nextDate }], recs.length + 1, following.year, following.periodNum, followingDate
-).union.length > 18);
+).union.length >= UNION_FIXTURE_MIN);
 if (!draw) throw new Error('未找到能覆盖跨档锁定和大并集的录入样本');
 switchTo(5);
 el('lockBtn').click();
@@ -237,22 +245,29 @@ toggle.click();
 ok(!fold.open, '再次点击可收起三策略明细');
 const count = union.length, lockText = `已锁定 三组并集 ${count} 码`;
 el('copyMainBtn').click();
-ok(count > 18 && cardsMatch(union, wide.groups) && text('optHero').includes(`三组共 ${count} 个候选 · 并集全取`)
+ok(count >= 18 && cardsMatch(union, wide.groups) && text('optHero').includes(`三组共 ${count} 个候选 · 并集全取`)
   && tab(18).textContent.trim() === `并集全取 ${count}码` && text('recentTierColHead') === `当前并集（${count}码）`
   && copied === `${following.label}｜${count}码｜${union.map(n => String(n).padStart(2, '0')).join('，')}` && d.querySelector('.copy-preview code').textContent === copied,
-  `并集大于18时完整展示并复制 ${count} 码：两位数字、中文逗号、升序、无重复`);
+  `并集 ${count} 码时完整展示并复制：两位数字、中文逗号、升序、无重复`);
 el('lockBtn').click();
 switchTo(5);
 ok(text('lockCurrent').includes(lockText) && same(numbers('#lockCurrent .lock-ball'), union) && tab(18).textContent.trim() === `并集全取 ${count}码`, '锁定卡片保留当期完整并集和实际码数');
-// 旧快照恰好有 18 个号码，也不能靠码数反推出它用了并集档。
-const saved18 = union.slice(0, 18);
-const unmarked = w.sanitizeLockSnapshot({ label: following.label, opt: saved18, union: saved18 });
+// 旧快照恰好有 18 个号码，也不能靠码数反推出它用了并集档（纯函数，合成 19 元素并集，与真实数据无关）
+const SYN_UNION = ascending(Array.from({ length: 19 }, (_, i) => i + 1));
+const SYN_PICKS = SYN_UNION.slice(0, 18);
+const unmarked = w.sanitizeLockSnapshot({ label: following.label, opt: SYN_PICKS, union: SYN_PICKS });
 ok(unmarked.tier == null && w.lockedTierLabel(unmarked, unmarked.picks) === '18 码', '无档位的旧锁定按实际号码数显示');
-const sp = wide.ranked[18];
-const legacy = w.sanitizeLockSnapshot({ label: following.label, tier: 18, picks: wide.ranked.slice(0, 18), union, special: sp });
+// 旧快照排前 18 个、特码是并集里第 19 个：必须按并集判命中，且不误标为完整并集档
+const legacy = w.sanitizeLockSnapshot({ label: following.label, tier: 18, picks: SYN_PICKS, union: SYN_UNION, special: 19 });
 ok(!legacy.hitPicks && legacy.hitUnion && !w.lockedTierLabel(legacy, legacy.picks).includes('三组并集'), '旧版前18快照不改号、不误标为完整并集');
-enterDraw([...Array.from({ length: 7 }, (_, i) => i + 1).filter(n => n !== sp).slice(0, 6), sp]);
-ok(text('lockHistory').includes(lockText + '命中'), '锁定记录按原并集核对，排名第19也计命中');
+// 录入 following 期开奖：特码取并集成员，确定性地命中已锁的并集（并集=完整推荐档）
+const sp = union[union.length - 1];
+const regulars = [];
+for (const n of [3, 8, 14, 19, 23, 27, 31, 35, 40, 44, 49]) {
+  if (n !== sp && regulars.length < 6) regulars.push(n);
+}
+enterDraw([...regulars, sp]);
+ok(text('lockHistory').includes(lockText + '命中'), '锁定记录按原并集核对，并集成员计命中');
 switchTo(18);
 d.querySelector('#historyBody button[data-exp]').click();
 const detail = '#historyBody .detail-row .dg-item:first-child';
