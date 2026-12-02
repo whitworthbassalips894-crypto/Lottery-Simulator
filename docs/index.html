@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>特码盲区互补助手 · 与工具2零重叠</title>
-<meta name="app-version" content="v2026.12.01-layout3">
+<meta name="app-version" content="v2026.12.01-layout4">
 <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
-<link rel="manifest" href="./manifest.webmanifest?v=2026.12.01-layout3">
+<link rel="manifest" href="./manifest.webmanifest?v=2026.12.01-layout4">
 <style>
 :root{
   --ink:#0f172a;
@@ -1303,7 +1303,7 @@ const COMPRESSED_DATA = [
 const STORAGE_KEY = 'mark6_tool2_heat_v2';
 const LEGACY_KEY = 'lucky_draws_minimal_v1';
 const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
-const APP_BUILD = '2026.12.01-layout3';
+const APP_BUILD = '2026.12.01-layout4';
 const WAVE_LABEL = { red: '红波', blue: '蓝波', green: '绿波' };
 const MAX_LOCK_RECORDS = 200;
 const UNION_TIER = 18;
@@ -3708,15 +3708,12 @@ function init() {
     renderHeroMeta(picks);
   }, 60000);
 
-  // 打开页面/切回前台时静默检查一次新开奖：失败不打扰用户，只在同步状态行提示
-  let autoSyncTimer = null;
-  const scheduleAutoSync = () => {
-    clearTimeout(autoSyncTimer);
-    autoSyncTimer = setTimeout(() => { tryAutoSyncNow(); }, 1200);
-  };
+  // 打开页面/切回前台/翻页回来时静默检查新开奖；长开页面每 15 分钟复查一次
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) scheduleAutoSync();
   });
+  window.addEventListener('pageshow', () => scheduleAutoSync());
+  setInterval(() => { if (!document.hidden) tryAutoSyncNow(true); }, AUTO_SYNC_INTERVAL_MS);
   scheduleAutoSync();
 
   // 修复缓存：清 Service Worker 缓存 + 自动同步记录，再刷新
@@ -3744,30 +3741,52 @@ function init() {
   });
 }
 
-/** 静默自动同步：只在「有更早期次可补」时写入，其他情况一律不打扰 */
-async function tryAutoSyncNow() {
+/**
+ * 静默自动同步：只在「有更晚期次可补」时写入，其他情况一律不打扰。
+ * periodic=true 时（15 分钟定时复查）不改「暂无新开奖」这类空状态文案，避免覆盖用户在看的内容。
+ * 失败按 8s / 25s 退避重试（最多 2 次，仅页面可见时），成功即复位计数。
+ */
+async function tryAutoSyncNow(periodic = false) {
   const status = document.getElementById('syncStatus');
   const latest = allRecords().at(-1);
   if (!latest) return;
   const deadline = drawDeadline(latest.date);
   // 上期开奖时间还没到（差不到 1 小时）就不必联网查
   if (deadline && Date.now() < deadline.getTime() + 30 * 60 * 1000) {
-    if (status) status.textContent = `已是最新（${latest.label}），下期开奖后会自动检查。`;
+    if (status && !periodic) status.textContent = `已是最新（${latest.label}），下期开奖后会自动检查。`;
     return;
   }
   try {
     const scoped = window.__noteSyncSyncNow;
     if (typeof scoped === 'function') {
       const added = await scoped({ silent: true });
+      autoSyncFailCount = 0;
       if (added > 0 && status) status.textContent = `已自动同步 ${added} 期新开奖。`;
-      else if (status) status.textContent = `自动检查完成，暂无新开奖（最新 ${latest.label}）。`;
-    } else if (status) {
+      else if (status && !periodic) status.textContent = `自动检查完成，暂无新开奖（最新 ${latest.label}）。`;
+    } else if (status && !periodic) {
       status.textContent = `提示：底库最新 ${latest.label}，如已开新一期请点「一键同步」。`;
     }
   } catch (e) {
-    if (status) status.textContent = `自动同步失败（${e.message || '网络不可用'}），可手动点「一键同步」。`;
+    autoSyncFailCount += 1;
+    if (autoSyncFailCount <= 2) {
+      clearTimeout(autoSyncRetryTimer);
+      autoSyncRetryTimer = setTimeout(() => { if (!document.hidden) tryAutoSyncNow(periodic); }, autoSyncFailCount === 1 ? 8000 : 25000);
+    }
+    if (status) status.textContent = autoSyncFailCount <= 2
+      ? `自动同步失败（${e.message || '网络不可用'}），稍后自动重试…`
+      : `自动同步失败（${e.message || '网络不可用'}），可手动点「一键同步」。`;
   }
 }
+
+// —— 自动同步状态（顶层声明，init 与 tryAutoSyncNow 共用）——
+let autoSyncTimer = null;
+let autoSyncFailCount = 0;
+let autoSyncRetryTimer = null;
+const AUTO_SYNC_INTERVAL_MS = 15 * 60 * 1000;
+const scheduleAutoSync = () => {
+  clearTimeout(autoSyncTimer);
+  autoSyncTimer = setTimeout(() => { tryAutoSyncNow(); }, 1200);
+};
 
 window.noteSync = {
   records() {
@@ -3824,6 +3843,6 @@ window.noteSync = {
 
 init();
 </script>
-<script type="module" src="./src/note-sync.js?v=2026.12.01-layout3"></script>
+<script type="module" src="./src/note-sync.js?v=2026.12.01-layout4"></script>
 </body>
 </html>
